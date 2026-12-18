@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fantasy League</title>
+<meta name="description" content="Free fantasy cricket for local matches. Pick 11 players within 100 credits, choose a captain, and watch your points climb ball by ball.">
+<meta name="theme-color" content="#2036f5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232036f5'/><circle cx='16' cy='16' r='9' fill='%23ff4d3d'/><path d='M13 8c4 5 4 11 0 16' stroke='white' stroke-width='2' fill='none'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e13);--card:light-dark(#f4f4f1,#1a1c24);--up:light-dark(#fff,#272a35);--ink:light-dark(#101116,#f6f6f3);--soft:light-dark(#5d5f69,#a9abb6);--line:light-dark(#e2e2dc,#2d303c);--blue:#2036f5;--link:light-dark(#2036f5,#97a3ff);--hot:#ff4d3d;--sun:#ffc72e;--go:light-dark(#087a45,#4fdc94);--bad:light-dark(#c4210f,#ff8b7f)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:104px}
+h1,h2,h3,p{margin:0}h1,h2,h3,.wide{font-stretch:118%;font-weight:800;letter-spacing:-.025em;line-height:1.08;overflow-wrap:anywhere}
+h1{font-size:clamp(30px,8vw,46px)}h2{font-size:22px}h3{font-size:17px}
+.soft{color:var(--soft);font-size:14px}.num{font-variant-numeric:tabular-nums;font-stretch:118%;font-weight:800;letter-spacing:-.03em}
+button{font:700 15px Archivo,system-ui,sans-serif;color:inherit;min-height:44px;padding:8px 16px;border:0;border-radius:14px;background:var(--card);cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.96)}button:disabled{opacity:.4;cursor:default;transform:none}
+.go{background:var(--blue);color:#fff}.hot{background:var(--hot);color:#1b0502;white-space:nowrap;flex:none}.txt{background:none;color:var(--link);padding-inline:8px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{font:500 16px Archivo,system-ui,sans-serif;width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--up);color:var(--ink)}
+label{display:block;font-weight:700;font-size:14px}label>input,label>select{margin-top:5px}
+.w{max-width:1040px;margin:auto;padding-inline:16px}.g{display:grid;gap:14px}.r{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.fx{flex:1}
+.top{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;width:520px;height:520px;right:-170px;top:-190px;border-radius:50%;border:64px solid #ffffff12;outline:3px dashed #ffffff2e;outline-offset:-96px}
+.top>*{position:relative}.top .txt,.top .soft{color:#e3e6ff}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:64px;gap:10px}
+.bar button{background:#ffffff24;color:#fff}.logo{font-size:19px}
+.chip{display:inline-flex;gap:6px;align-items:center;font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--up);color:var(--ink)}
+.chip.live{background:var(--hot);color:#1b0502}.chip.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#1b0502;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.2}}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.mc{background:var(--card);border-radius:24px;padding:16px;display:grid;gap:14px;text-align:left;width:100%;font-weight:500}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.vs b{display:block;font-size:16px}.vs .num{font-size:30px;line-height:1.1}
+.vs .sh{width:42px}.vs>:last-child{text-align:right}.vs>:last-child .sh{margin-left:auto}.me{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.big{font-size:clamp(64px,20vw,104px);line-height:.86}
+.up{display:inline-block;background:var(--sun);color:#1c1300;font-weight:800;font-size:15px;border-radius:99px;padding:3px 10px;animation:pop 2.4s forwards;font-stretch:100%;letter-spacing:0;vertical-align:middle}
+.up.neg{background:#ffb3aa}
+@keyframes pop{0%{transform:translateY(14px) scale(.6);opacity:0}12%{transform:translateY(-3px) scale(1.12);opacity:1}20%,80%{transform:none;opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.tabs{scrollbar-width:none;display:flex;gap:4px;background:var(--card);border-radius:18px;padding:5px;margin-block:16px;overflow-x:auto}
+.tabs button{flex:1 0 auto;background:none;color:var(--soft);padding-inline:12px}.tabs [aria-current=page],.tabs [aria-selected=true]{background:var(--up);color:var(--ink);box-shadow:0 2px 10px #0000001c}
+.li{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.it{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:10px 14px;min-height:64px;width:100%;text-align:left;font-weight:500}
+.it b{display:block;line-height:1.25;overflow-wrap:anywhere}.it .num{font-size:21px;flex:none}.it.mine{background:var(--blue);color:#fff}.it.mine .soft{color:#e3e6ff}.it.on{box-shadow:inset 0 0 0 2px var(--link)}
+.rk{width:34px;text-align:center;font-size:20px!important}.sh{width:44px;display:block;flex:none}
+.tag{background:var(--sun);color:#1c1300;font-weight:800;font-size:13px;border-radius:99px;padding:1px 8px;display:inline-block}
+.field{border-radius:28px;background:#0c7a48;color:#fff;position:relative;overflow:hidden;min-height:500px;padding:16px 4px;display:flex;flex-direction:column;justify-content:space-around;isolation:isolate}
+.field::before{content:"";position:absolute;inset:0;z-index:-2;background:repeating-linear-gradient(180deg,#0e8650 0 50px,#0c7a48 50px 100px)}
+.field::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(88%,330px);height:88%;transform:translate(-50%,-50%);border:2px solid #ffffff5c;border-radius:50%;background:linear-gradient(#d9bd85,#d9bd85) center/46px 34% no-repeat}
+.ln{display:flex;justify-content:center;gap:2px}.pl{width:20%;max-width:92px;padding:2px;background:none;font-weight:600;font-size:13px;line-height:1.2;position:relative;text-align:center;border-radius:10px}
+.pl .sh{margin:auto;width:46px;filter:drop-shadow(0 4px 4px #0005)}.pl .n{display:block;background:#101116;color:#fff;border-radius:7px 7px 0 0;padding:3px 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pl .v{display:block;background:#fff;color:#101116;border-radius:0 0 7px 7px;font-weight:800;padding:1px}.pl .tag{position:absolute;left:0;top:-5px;font-size:13px;padding:0 6px;z-index:1}.pl .up{position:absolute;right:-2px;top:8px;z-index:2;font-size:13px;padding:1px 7px}
+.seg{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}.seg i{height:9px;border-radius:4px;background:#ffffff38}.seg i.f{background:var(--sun)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kp .num{font-size:26px;display:block;line-height:1.1}
+.add{width:44px;padding:0;font-size:24px;border-radius:50%;background:var(--up);color:var(--link);flex:none;display:grid;place-items:center;line-height:1}
+.on .add{background:var(--blue);color:#fff}.cv{width:46px;height:46px;border-radius:50%;padding:0;background:var(--up);flex:none;font-size:14px}.cv[aria-pressed=true]{background:var(--sun);color:#1c1300}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+.dock .w{display:flex;gap:10px}.dock button{flex:1;min-height:52px;font-size:16px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{min-height:66px;font-size:24px;font-weight:800}.pad .s{font-size:16px}.pad .four{background:var(--blue);color:#fff}.pad .six{background:var(--sun);color:#1c1300}
+.balls{scrollbar-width:none;display:flex;gap:6px;overflow-x:auto}.balls i{font-style:normal;font-weight:800;font-size:14px;min-width:36px;height:36px;padding:0 6px;border-radius:99px;display:grid;place-items:center;background:var(--up);flex:none}.balls .W{background:var(--hot);color:#1b0502}.balls .B{background:var(--blue);color:#fff}.balls .X{background:var(--sun);color:#1c1300}
+.box{background:var(--card);border-radius:22px;padding:16px}.sq{display:grid;grid-template-columns:minmax(0,1fr) 88px 76px;gap:6px}.sq input,.sq select{padding-inline:9px}
+.err{color:var(--bad);font-weight:700}.err:empty{display:none}
+dialog{border:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);width:min(100%,520px);max-width:100%;max-height:88dvh;margin:auto auto 0;border-radius:26px 26px 0 0}dialog::backdrop{background:#000a}
+#toast{position:fixed;z-index:9;left:16px;right:16px;top:14px;max-width:420px;margin:auto;background:#101116;color:#fff;border:1px solid #ffffff40;border-radius:18px;padding:13px 18px;font-weight:700;text-align:center}#toast[hidden]{display:none}
+.two>.side{display:none}.two.show>.side{display:block}.two{display:grid;gap:16px;align-items:start}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;padding-top:16px}.two>.side{display:block;position:sticky;top:16px}.two .tabs{margin-top:0}dialog{margin:auto;border-radius:26px}.big{font-size:104px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"></div><dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden></div>
+<script>
+{
+// ---------- helpers ----------
+const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg'),KEY='fantasy-league-v2';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const str=(v,n=24)=>String(v??'').trim().slice(0,n),int=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(Number(v)||0)));
+const ROLES=['WK','BAT','AR','BOWL'],RN={WK:'Wicket-keepers',BAT:'Batters',AR:'All-rounders',BOWL:'Bowlers'},R1={WK:'Wicket-keeper',BAT:'Batter',AR:'All-rounder',BOWL:'Bowler'};
+const CREDITS=100,SIZE=11,SIDE=7,TEMPLATE=['WK','BAT','BAT','BAT','BAT','AR','AR','BOWL','BOWL','BOWL','BOWL'];
+const STAT=[['r','Runs'],['f','Fours'],['x','Sixes'],['w','Wickets'],['l','Bowled / lbw wickets'],['m','Maidens'],['c','Catches'],['s','Stumpings'],['u','Run outs']];
+const HOW={bowled:'Bowled',lbw:'LBW',caught:'Caught',stumped:'Stumped',runout:'Run out',other:'Other'};
+
+// ---------- points: change the numbers here ----------
+function parts(s){
+  const a=[];const p=(l,v)=>v&&a.push([l,v]);
+  p('Runs',s.r);p('Fours',s.f);p('Sixes',s.x*2);
+  p('Batting bonus',s.r>=100?16:s.r>=50?8:s.r>=30?4:0);p('Out for a duck',s.o&&!s.r?-2:0);
+  p('Wickets',s.w*25);p('Bowled / lbw bonus',s.l*8);p('Wicket haul',s.w>=5?16:s.w===4?8:s.w===3?4:0);
+  p('Maidens',s.m*12);p('Catches',s.c*8);p('Stumpings',s.s*12);p('Run outs',s.u*12);return a;
+}
+const pts=s=>parts(s).reduce((t,x)=>t+x[1],0);
+
+// ---------- match engine: everything is worked out from the list of events ----------
+function derive(m){
+  const P={};m.p.forEach(p=>P[p.id]={r:0,f:0,x:0,w:0,l:0,m:0,c:0,s:0,u:0,o:0,b:0});
+  const I=[],ex=[0,0];let g=null,end=false;
+  const runs=t=>ex[t]+m.p.reduce((n,p)=>n+(p.t===t?P[p.id].r:0),0),wk=t=>m.p.reduce((n,p)=>n+(p.t===t&&P[p.id].o?1:0),0);
+  const over=g=>!!g&&(wk(g.t)>=10||g.n>=m.ov*6||(I.length===2&&g===I[1]&&runs(g.t)>runs(1-g.t)));
+  const swap=()=>{[g.st,g.ns]=[g.ns,g.st]};
+  const legal=()=>{g.n++;if(g.n%6===0){if(!g.oc&&g.ob.size===1)P[g.bw].m++;g.oc=0;g.ob=new Set;g.last=g.bw;g.bw='';swap()}};
+  for(const e of m.ev){
+    if(e.k==='in'&&I.length<2){g={t:e.t,n:0,st:'',ns:'',bw:'',last:'',oc:0,ob:new Set,log:[]};I.push(g)}
+    else if(e.k==='a'){for(const[k]of STAT)P[e.p][k]=Math.max(0,P[e.p][k]+(e.d[k]||0));if('o'in e.d)P[e.p].o=e.d.o}
+    else if(e.k==='end')end=true;
+    else if(!g)continue;
+    else if(e.k==='set'){for(const k of['st','ns','bw'])if(k in e)g[k]=e[k]}
+    else if(e.k==='sw')swap();
+    else if(e.k==='b'&&g.st&&g.bw){
+      const s=P[g.st],x=e.x||'';g.ob.add(g.bw);
+      if(x===''||x==='nb'){s.r+=e.r;if(e.r===4)s.f++;if(e.r===6)s.x++;g.oc+=e.r}
+      if(x==='wd'||x==='nb'){ex[g.t]++;g.oc++}
+      if(x==='wd'){ex[g.t]+=e.r;g.oc+=e.r}
+      if(x==='by')ex[g.t]+=e.r;
+      g.log.push({t:(x==='wd'?'wd':x==='nb'?'nb':x==='by'?'b':'')+(x&&!e.r?'':e.r),c:!x&&e.r===4?'B':!x&&e.r===6?'X':'',o:Math.floor(g.n/6)});
+      if(e.r%2)swap();if(x!=='wd'&&x!=='nb')legal();
+    }else if(e.k==='w'&&g.st&&g.bw){
+      const out=e.h==='runout'&&e.out===g.ns?g.ns:g.st;g.ob.add(g.bw);
+      if(e.h==='runout'){P[g.st].r+=e.r||0;g.oc+=e.r||0;if((e.r||0)%2)swap()}
+      P[out].o=1;
+      if(!['runout','other'].includes(e.h)){P[g.bw].w++;if(e.h==='bowled'||e.h==='lbw')P[g.bw].l++}
+      if(e.f&&P[e.f])P[e.f][{caught:'c',stumped:'s',runout:'u'}[e.h]||'c']++;
+      g.log.push({t:'W',c:'W',o:Math.floor(g.n/6)});
+      if(g.st===out)g.st='';if(g.ns===out)g.ns='';legal();
+    }
+  }
+  const done=end||(I.length===2&&over(I[1])),V={};for(const i in P)V[i]=pts(P[i]);
+  return{P,V,I,g,runs,wk,over:over(g),done,live:m.ev.length>0&&!done,ov:t=>{const i=I.find(i=>i.t===t);return i?`${Math.floor(i.n/6)}.${i.n%6}`:''}};
+}
+const locked=m=>m.lock||m.ev.length>0,pl=(m,i)=>m.p.find(p=>p.id===i),team=(m,t)=>t?m.b:m.a;
+const worth=(D,e,i)=>(D.V[i]||0)*(i===e.c?2:i===e.v?1.5:1),total=(D,e)=>e.x.reduce((n,i)=>n+worth(D,e,i),0);
+const entries=m=>m.host?m.e:[...m.my.filter(a=>!locked(m)||!m.e.some(e=>e.id===a.id)),...m.e.filter(e=>locked(m)||!m.my.some(a=>a.id.startsWith(e.id)))];
+function table(m,D){const a=entries(m).map(e=>({e,t:total(D,e),me:m.my.some(x=>x.id===e.id)})).sort((p,q)=>q.t-p.t||q.me-p.me||p.e.n.localeCompare(q.e.n));a.forEach((z,i)=>z.k=i&&a[i-1].t===z.t?a[i-1].k:i+1);return a}
+function result(m,D){const[a,b]=[D.runs(0),D.runs(1)];if(!D.done)return'';if(a===b)return'Match tied';const w=a>b?0:1;return D.I[1]?.t===w?`${team(m,w)} won by ${10-D.wk(w)} wicket${D.wk(w)===9?'':'s'}`:`${team(m,w)} won by ${Math.abs(a-b)} run${Math.abs(a-b)===1?'':'s'}`}
+
+// ---------- team rules ----------
+const cost=(m,x)=>x.reduce((n,i)=>n+pl(m,i).cr,0),count=(m,x,r)=>x.filter(i=>pl(m,i).r===r).length;
+function blocked(m,x,p){
+  if(x.length>=SIZE)return'You already have 11 players';
+  if(x.filter(i=>pl(m,i).t===p.t).length>=SIDE)return`You can pick up to ${SIDE} from one team`;
+  if(count(m,x,p.r)>=8)return'You can pick up to 8 of one role';
+  const need=ROLES.filter(r=>r!==p.r&&!count(m,x,r)).length;
+  if(SIZE-x.length-1<need)return'Keep a place for '+ROLES.filter(r=>r!==p.r&&!count(m,x,r)).map(r=>'a '+R1[r].toLowerCase()).join(' and ');
+  if(cost(m,x)+p.cr>CREDITS)return`Not enough credits. ${CREDITS-cost(m,x)} left`;
+  return'';
+}
+const ready=(m,x)=>x.length===SIZE&&ROLES.every(r=>count(m,x,r))&&cost(m,x)<=CREDITS&&[0,1].every(t=>x.filter(i=>pl(m,i).t===t).length<=SIDE);
+function lucky(m,rnd=Math.random){for(let n=0;n<600;n++){const x=[];for(const p of[...m.p].map(p=>[rnd(),p]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]))if(!blocked(m,x,p))x.push(p.id);if(ready(m,x))return x}return[]}
+
+// ---------- everything loaded or received is checked here ----------
+function cleanEntry(e,ids){const x=[...new Set((Array.isArray(e?.x)?e.x:[]).map(String))].filter(i=>ids.has(i)).slice(0,SIZE);return{id:/^\w{6,32}$/.test(e?.id)?e.id:hex(8),n:str(e?.n)||'Player',x,c:x.includes(e?.c)?e.c:'',v:x.includes(e?.v)&&e.v!==e.c?e.v:''}}
+function cleanMatch(o){
+  if(!o||!/^[a-z0-9]{6,32}$/.test(o.id))return null;
+  const m={id:o.id,key:/^[0-9a-f]{32}$/.test(o.key)?o.key:hex(16),a:str(o.a)||'Team A',b:str(o.b)||'Team B',d:str(o.d,50),ov:int(o.ov,1,50)||20,lock:!!o.lock,host:!!o.host,demo:!!o.demo,on:!!o.on,wait:!!o.wait,ts:Number(o.ts)||0,p:[],ev:[],e:[],my:[]},ids=new Set;
+  for(const p of(Array.isArray(o.p)?o.p:[]).slice(0,30)){const id=String(p?.id);if(/^\w{1,12}$/.test(id)&&!ids.has(id)&&str(p.n)){ids.add(id);m.p.push({id,n:str(p.n),t:p.t?1:0,r:ROLES.includes(p.r)?p.r:'BAT',cr:Math.min(12,Math.max(5,Number(p.cr)||9))})}}
+  const id=v=>ids.has(v)?v:'';
+  for(const e of(Array.isArray(o.ev)?o.ev:[]).slice(0,1500)){
+    if(e.k==='in')m.ev.push({k:'in',t:e.t?1:0});else if(e.k==='sw'||e.k==='end')m.ev.push({k:e.k});
+    else if(e.k==='set'){const z={k:'set'};for(const k of['st','ns','bw'])if(k in e)z[k]=id(e[k]);m.ev.push(z)}
+    else if(e.k==='b')m.ev.push({k:'b',r:int(e.r,0,6),...(['wd','nb','by'].includes(e.x)?{x:e.x}:{})});
+    else if(e.k==='w')m.ev.push({k:'w',h:HOW[e.h]?e.h:'other',out:id(e.out),f:id(e.f),r:int(e.r,0,3)});
+    else if(e.k==='a'&&id(e.p)){const d={};for(const[k]of STAT)if(e.d?.[k])d[k]=int(e.d[k],-999,999);if(e.d&&'o'in e.d)d.o=e.d.o?1:0;m.ev.push({k:'a',p:e.p,d})}
+  }
+  m.e=(Array.isArray(o.e)?o.e:[]).slice(0,200).map(e=>cleanEntry(e,ids));m.my=(Array.isArray(o.my)?o.my:[]).map(e=>cleanEntry(e,ids));return m;
+}
+
+// ---------- demo match ----------
+function lcg(s){return()=>(s=(s*1664525+1013904223)%4294967296)/4294967296}
+function simBall(m,rnd=Math.random){
+  const D=derive(m);if(D.done)return false;const pick=a=>a[Math.floor(rnd()*a.length)];
+  if(!D.g){m.ev.push({k:'in',t:0});return true}
+  if(D.over){m.ev.push({k:'in',t:1-D.g.t});return true}
+  const g=D.g,bat=m.p.filter(p=>p.t===g.t&&!D.P[p.id].o&&p.id!==g.st&&p.id!==g.ns),z={k:'set'};
+  if(!g.st)z.st=bat.shift()?.id||'';if(!g.ns)z.ns=bat.shift()?.id||'';
+  if(!g.bw)z.bw=pick(m.p.filter(p=>p.t!==g.t&&['AR','BOWL'].includes(p.r)&&p.id!==g.last)).id;
+  if(Object.keys(z).length>1)m.ev.push(z);
+  const q=rnd();
+  if(q<.07){const h=pick(['bowled','caught','caught','lbw','runout']);m.ev.push({k:'w',h,out:z.st||g.st,f:h==='caught'||h==='runout'?pick(m.p.filter(p=>p.t!==g.t)).id:'',r:0})}
+  else if(q<.11)m.ev.push({k:'b',r:0,x:'wd'});else m.ev.push({k:'b',r:q<.36?0:q<.66?1:q<.76?2:q<.91?4:6});
+  return true;
+}
+function demo(){
+  const A=['Adil','Bilal','Chirag','Danish','Ehsan','Farhan','Gaurav','Hamza','Irfan','Junaid','Kunal'],B=['Luqman','Manav','Nadeem','Omar','Pranav','Qasim','Rehan','Sahil','Tariq','Uday','Wasim'],C=[9,10.5,9.5,8.5,8,10,9,9.5,9,8.5,8];
+  const m=cleanMatch({id:'demo01',a:'Voltz',b:'Street Kings',d:'Demo match, made-up players',ov:10,host:1,demo:1,p:[...A.map((n,i)=>({id:'a'+i,n,t:0,r:TEMPLATE[i],cr:C[i]})),...B.map((n,i)=>({id:'b'+i,n,t:1,r:TEMPLATE[i],cr:C[i]}))]}),r=lcg(11);
+  m.e=['You','Sana','Rohit','Zaid','Meera'].map((n,i)=>{const x=lucky(m,r);return{id:'demoentry'+i,n,x,c:x[1+i],v:x[6]}});m.my=[{...m.e[0]}];
+  for(let i=0;i<34;i++)simBall(m,r);return m;
+}
+
+// ---------- state and navigation ----------
+let S={ms:[]},V={view:'home',id:'',tab:'team',role:'WK'},B=null,F=null,sim=0,saveOK=true;
+const cur=()=>S.ms.find(m=>m.id===V.id);
+try{const o=JSON.parse(localStorage.getItem(KEY));S.ms=o.ms.map(cleanMatch).filter(Boolean)}catch{S.ms=[demo()]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch{saveOK=false}}
+function go(v){stopSim();V={...V,...v};history.pushState(V,'',location.pathname+location.search);render();scrollTo(0,0)}
+addEventListener('popstate',e=>{stopSim();if(dlg.open)dlg.close();V=e.state||{view:'home',id:'',tab:'team',role:'WK'};if((V.view==='build'&&!B)||(V.view==='new'&&!F))V.view=cur()?'match':'home';render()});
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
+const sheet=(t,h)=>{dlg.innerHTML=`<div class="g"><div class="r sp"><h2 id="dt">${esc(t)}</h2><button data-do="close">Close</button></div>${h}</div>`;if(!dlg.open)dlg.showModal()};
+
+// ---------- live updates: encrypted messages through two free public relays ----------
+const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];let clients=[],libP=null;
+const lib=()=>libP??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';s.integrity='sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{libP=null;s.remove();no()};document.head.append(s)});
+const base=m=>`fantasy-league-v2/${m.id}`,online=()=>clients.some(c=>c.connected);
+const keyOf=m=>crypto.subtle.importKey('raw',Uint8Array.from(m.key.match(/../g),h=>parseInt(h,16)),'AES-GCM',false,['encrypt','decrypt']);
+const b64=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s)},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function seal(m,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyOf(m),new TextEncoder().encode(JSON.stringify(o))));return b64(iv)+'.'+b64(c)}
+async function unseal(m,t){const[a,b]=t.split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(a)},await keyOf(m),un64(b))))}
+const send=(topic,msg)=>clients.forEach(c=>c.publish(topic,msg,{qos:1,retain:true}));
+const subs=c=>S.ms.filter(m=>m.on).forEach(m=>{c.subscribe(base(m)+(m.host?'/e/+':'/s'),{qos:1});m.host?push(m):sendMine(m)});
+async function connect(){
+  if(!S.ms.some(m=>m.on))return;
+  try{await lib()}catch{setTimeout(connect,8000);return render()}
+  if(clients.length){clients.forEach(c=>c.connected&&subs(c));return}
+  clients=RELAYS.map(u=>{const c=mqtt.connect(u,{clientId:'fl'+hex(8),clean:true,reconnectPeriod:3000,connectTimeout:8000});c.on('connect',()=>{subs(c);soft()});c.on('close',soft);c.on('error',()=>{});c.on('message',(t,d)=>receive(t,d.toString()).catch(()=>{}));return c});
+}
+const timers={};
+function push(m){if(!m.on||!m.host)return;clearTimeout(timers[m.id]);timers[m.id]=setTimeout(async()=>{
+  const L=locked(m);m.ts=Math.max(Date.now(),m.ts+1);
+  // Before the first ball, friends see who has joined but not which players they picked.
+  const o={id:m.id,a:m.a,b:m.b,d:m.d,ov:m.ov,lock:m.lock,ts:m.ts,p:m.p,ev:m.ev,e:m.e.map(e=>L?e:{id:e.id.slice(0,8),n:e.n})};send(base(m)+'/s',await seal(m,o));save()},150)}
+async function sendMine(m){if(locked(m)||m.wait)return;for(const e of m.my)send(`${base(m)}/e/${e.id}`,await seal(m,e))}
+async function receive(topic,text){
+  const[,id,kind,eid]=topic.split('/'),m=S.ms.find(x=>x.id===id);if(!m||!text)return;const o=await unseal(m,text);
+  if(kind==='e'&&m.host){
+    if(locked(m)||o.id!==eid)return;const e=cleanEntry(o,new Set(m.p.map(p=>p.id)));if(!ready(m,e.x)||!e.c||!e.v)return;
+    const i=m.e.findIndex(x=>x.id===e.id);if(i>=0&&JSON.stringify(m.e[i])===JSON.stringify(e))return;
+    i<0?m.e.push(e):m.e[i]=e;if(i<0)toast(`${e.n} joined`);push(m);change();
+  }else if(kind==='s'&&!m.host){
+    if(!(o.ts>m.ts))return;const n=cleanMatch({...o,id:m.id,key:m.key,my:m.my,on:true});if(!n)return;
+    const was=m.ev.length,first=m.wait;Object.assign(m,n,{wait:false});
+    if(!first&&n.ev.length>was){const t=say(m);if(t)toast(t)}
+    change();if(first)sendMine(m);
+  }
+}
+// One short line for the latest ball.
+function say(m){const e=m.ev.at(-1);if(!e)return'';const D=derive({...m,ev:m.ev.slice(0,-1)}),n=i=>pl(m,i)?.n||'';
+  if(e.k==='b'&&!e.x&&D.g)return e.r===6?`Six! ${n(D.g.st)}`:e.r===4?`Four! ${n(D.g.st)}`:'';
+  if(e.k==='w'&&D.g)return`Wicket! ${n(e.out)||n(D.g.st)} is out`;if(e.k==='in')return`${team(m,e.t)} are batting`;return''}
+
+// ---------- drawing ----------
+const shirt=(t,x='')=>`<svg class="sh" viewBox="0 0 48 44" aria-hidden="true"><path d="M16 3 3 10l5 13 6-3v22h20V20l6 3 5-13L32 3c-3 5-13 5-16 0z" fill="${t?'#ffc72e':'#ff4d3d'}"/><path d="M32 3c-2 3-5 4-8 4v35h10V20l6 3 5-13z" fill="#0000001c"/><path d="M16 3c3 5 13 5 16 0" fill="none" stroke="#101116" stroke-width="2.5"/><text x="24" y="31" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="11" fill="#101116">${esc(x)}</text></svg>`;
+const ini=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const shown={},N=(k,v,c='')=>`<span class="num ${c}" data-n="${esc(k)}" data-v="${v}">${v}</span>`;
+function animate(){for(const el of document.querySelectorAll('[data-n]')){const k=el.dataset.n,v=+el.dataset.v,o=shown[k];shown[k]=v;if(o===undefined||o===v)continue;
+  const d=Math.round((v-o)*10)/10,up=document.createElement('span');up.className='up'+(d<0?' neg':'');up.textContent=(d>0?'+':'')+d;if(!el.dataset.q)(el.closest('.pl')||el.parentNode).append(up);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden)continue;
+  const t0=performance.now(),step=t=>{if(!el.isConnected)return;const q=Math.min(1,(t-t0)/600);el.textContent=q<1?Math.round(o+(v-o)*q):v;if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}
+const chip=(m,D)=>m.wait?'<span class="chip">Joining</span>':D.done?'<span class="chip">Finished</span>':D.live?'<span class="chip live">Live</span>':`<span class="chip">${m.lock?'Picks locked':'Picks open'}</span>`;
+const score=(m,D,t)=>{const i=D.I.some(i=>i.t===t)||D.runs(t);return`<div>${shirt(t)}<b>${esc(team(m,t))}</b>${i?`<span class="num">${D.runs(t)}/${D.wk(t)}</span> <span class="soft">${D.ov(t)?`(${D.ov(t)})`:''}</span>`:'<span class="soft">Yet to bat</span>'}</div>`};
+function field(m,e,D){return`<div class="field" role="group" aria-label="Team on the ground">${ROLES.map(r=>{const a=e.x.filter(i=>pl(m,i)?.r===r),rows=a.length>5?[a.slice(0,Math.ceil(a.length/2)),a.slice(Math.ceil(a.length/2))]:[a];return rows.filter(x=>x.length).map(x=>`<div class="ln">${x.map(i=>{const p=pl(m,i);return`<button class="pl" data-do="player" data-id="${i}">${i===e.c?'<span class="tag">C</span>':i===e.v?'<span class="tag">VC</span>':''}${shirt(p.t,ini(p.n))}<span class="n">${esc(p.n)}</span><span class="v">${D?N(`${m.id}-${e.id}-${i}`,worth(D,e,i)):p.cr}</span></button>`}).join('')}</div>`).join('')}).join('')||'<p style="text-align:center;font-weight:700">Your players appear here</p>'}</div>`}
+const head=(l,r='')=>`<div class="w bar">${l}${r}</div>`,back='<button data-do="back">Back</button>';
+function home(){
+  return`<div class="top">${head('<span class="wide logo">Fantasy League</span>','<button data-do="join">Join a match</button>')}<div class="w g" style="padding-block:22px 34px"><h1>Pick 11.<br>Watch them score.</h1><p style="max-width:34ch">Fantasy cricket for your own local matches. Your points move with every ball.</p></div></div>
+  <div class="w g" style="padding-top:22px"><h2>Matches</h2><div class="cards">${S.ms.map(m=>{const D=derive(m),me=table(m,D).find(z=>z.me);return`<div class="g" style="gap:4px"><button class="mc" data-do="open" data-id="${m.id}"><span class="r sp">${chip(m,D)}<span class="soft">${esc(m.d||`${m.ov} overs`)}</span></span>${m.wait?'<b>Getting the match from the host</b>':`<span class="vs">${score(m,D,0)}${score(m,D,1)}</span><span class="r sp"><b>${me?D.live||D.done?`${me.t} points`:'Your team is in':'No team yet'}</b><b>${me&&(D.live||D.done)?`Rank ${me.k} of ${entries(m).length}`:''}</b></span>`}</button><button class="txt" style="justify-self:end" data-do="del" data-id="${m.id}" aria-label="Delete ${esc(m.a)} v ${esc(m.b)}">Delete</button></div>`}).join('')||'<p class="box">No matches here. Create one, or join with a link from a friend.</p>'}</div><p class="soft">Free to play. Points only, no money.${saveOK?'':' This browser is not saving your matches.'}</p></div><div class="dock"><div class="w"><button class="go" data-do="new">Create a match</button></div></div>`;
+}
+function newView(){
+  return`<div class="top">${head(back)}<div class="w" style="padding-block:6px 24px"><h1>Create a match</h1></div></div><form id="nf" class="w g" style="padding-top:18px" novalidate><div class="r"><label class="fx" for="ov">Overs<input id="ov" data-f="ov" type="number" inputmode="numeric" min="1" max="50" value="${esc(F.ov)}"></label><label class="fx" style="flex:2" for="d">When and where<input id="d" data-f="d" maxlength="50" placeholder="Optional" value="${esc(F.d)}"></label></div>
+  <p class="soft">Add at least 11 players a side. You can paste a list of names into any name box. Give star players more credits, because each fantasy team has 100 to spend.</p><div class="cards">${[0,1].map(t=>`<section class="box g"><label for="t${t}">Team ${t+1}<input id="t${t}" data-f="${t?'b':'a'}" maxlength="24" placeholder="Team name" value="${esc(t?F.b:F.a)}"></label><div class="g" style="gap:6px">${F.s[t].map((p,i)=>`<div class="sq"><input id="n${t}-${i}" data-r="${t}-${i}-n" maxlength="24" placeholder="Player ${i+1}" aria-label="Team ${t+1} player ${i+1} name" value="${esc(p.n)}"><select data-r="${t}-${i}-r" aria-label="Player ${i+1} role">${ROLES.map(r=>`<option ${r===p.r?'selected':''}>${r}</option>`).join('')}</select><select data-r="${t}-${i}-cr" aria-label="Player ${i+1} credits">${[7,7.5,8,8.5,9,9.5,10,10.5,11].map(c=>`<option ${c==p.cr?'selected':''}>${c}</option>`).join('')}</select></div>`).join('')}</div>${F.s[t].length<15?`<button type="button" class="txt" data-do="more" data-id="${t}">Add a player</button>`:''}</section>`).join('')}</div><p class="err" id="nerr" role="alert"></p></form><div class="dock"><div class="w"><button class="go" data-do="create">Create match</button></div></div>`;
+}
+function build(m){
+  const x=B.x,left=CREDITS-cost(m,x),ok=ready(m,x);
+  if(B.step===2)return`<div class="top">${head(back)}<div class="w g" style="padding-block:6px 24px"><h1>Choose your captain</h1><p>Captain gets 2 times the points. Vice-captain gets 1.5 times.</p></div></div><div class="w g" style="padding-top:18px"><label for="who">Team name<input id="who" maxlength="24" placeholder="Your name" value="${esc(B.n)}"></label><ul class="li">${ROLES.flatMap(r=>x.filter(i=>pl(m,i).r===r)).map(i=>{const p=pl(m,i);return`<li class="it">${shirt(p.t,ini(p.n))}<span class="fx"><b>${esc(p.n)}</b><span class="soft">${R1[p.r]}</span></span><button class="cv" data-do="cap" data-id="${i}" aria-pressed="${B.c===i}" aria-label="Make ${esc(p.n)} captain">${B.c===i?'2x':'C'}</button><button class="cv" data-do="vc" data-id="${i}" aria-pressed="${B.v===i}" aria-label="Make ${esc(p.n)} vice-captain">${B.v===i?'1.5x':'VC'}</button></li>`}).join('')}</ul></div><div class="dock"><div class="w"><button class="go" data-do="saveteam" ${B.c&&B.v?'':'disabled'}>Save team</button></div></div>`;
+  return`<div class="top">${head(back,'<button data-do="lucky">Auto-pick</button>')}<div class="w g" style="padding-block:2px 22px"><div class="kp"><div><span class="num">${x.length}/11</span><span class="soft">Players</span></div><div><span class="num">${x.filter(i=>!pl(m,i).t).length}:${x.filter(i=>pl(m,i).t).length}</span><span class="soft">${esc(m.a)} : ${esc(m.b)}</span></div><div><span class="num">${left}</span><span class="soft">Credits left</span></div></div><div class="seg" aria-hidden="true">${Array.from({length:11},(_,i)=>`<i class="${i<x.length?'f':''}"></i>`).join('')}</div></div></div>
+  <div class="w two"><div class="side">${field(m,{id:'draft',x,c:'',v:''})}</div><div><div class="tabs" role="tablist" aria-label="Player roles">${ROLES.map(r=>`<button role="tab" id="r-${r}" data-do="role" data-id="${r}" aria-selected="${V.role===r}" aria-label="${RN[r]}, ${count(m,x,r)} picked">${r} ${count(m,x,r)}</button>`).join('')}</div><h2 style="margin-bottom:12px">${RN[V.role]}</h2><ul class="li">${m.p.filter(p=>p.r===V.role).sort((a,b)=>b.cr-a.cr).map(p=>{const on=x.includes(p.id);return`<li><button id="p-${p.id}" class="it ${on?'on':''}" data-do="pick" data-id="${p.id}" aria-pressed="${on}" style="${!on&&blocked(m,x,p)?'opacity:.55':''}">${shirt(p.t,ini(p.n))}<span class="fx"><b>${esc(p.n)}</b><span class="soft">${esc(team(m,p.t))}</span></span><span class="num">${p.cr}</span><span class="add" aria-hidden="true">${on?'✓':'+'}</span></button></li>`}).join('')||'<li class="box">Neither squad has one.</li>'}</ul></div></div><div class="dock"><div class="w"><button data-do="preview">View team</button><button class="go" data-do="next" ${ok?'':'disabled'}>Next</button></div></div>`;
+}
+function match(m){
+  if(m.wait)return`<div class="top">${head(back)}<div class="w g" style="padding-block:20px 40px"><h1>Getting the match</h1><p>If this takes more than a few seconds, ask the host to open the app and check your internet.</p></div></div>`;
+  const D=derive(m),T=table(m,D),mine=T.filter(z=>z.me),z=mine.find(z=>z.e.id===V.eid)||mine[0],L=locked(m),late=z&&!m.host&&L&&!m.e.some(e=>e.id===z.e.id);
+  const tabs=[['team','My team'],['table','Ranks'],['players','Players'],...(m.host?[['score','Score']]:[])];if(!tabs.some(t=>t[0]===V.tab))V.tab='team';
+  const inn=D.g,log=inn?inn.log.slice(-14).reverse():[];
+  return`<div class="top">${head(back,`<span class="r">${m.on&&!online()?'<span class="chip">Connecting</span>':''}${chip(m,D)}${m.demo?'':m.host?'<button data-do="invite">Invite</button>':''}</span>`)}<div class="w g" style="padding-block:4px 24px"><div class="vs">${score(m,D,0)}${score(m,D,1)}</div>
+  ${z&&(D.live||D.done)?`<div class="me"><div><span class="soft">${z.e.n==='You'?'Your':esc(z.e.n)+(/s$/i.test(z.e.n)?'’':'’s')} points</span><div>${N(`${m.id}-tot-${z.e.id}`,z.t,'big')}</div></div><div style="text-align:right"><span class="soft">Rank</span><div><span class="num" style="font-size:40px;line-height:1">${late?'–':z.k}</span><span class="soft"> of ${T.length}</span></div></div></div>`:`<p>${z?'Your team is in. Points start with the first ball.':L?'Picks are closed for this match.':'Pick your 11 before the first ball.'}</p>`}${D.done?`<b>${esc(result(m,D))}</b>`:''}</div></div>
+  <div class="w two ${V.tab==='team'&&z?'show':''}"><div class="side" style="${V.tab==='team'?'order:2':''}">${z?field(m,z.e,D):'<div class="box">Your team will show here.</div>'}</div><div><div class="tabs"><nav style="display:contents" aria-label="Match">${tabs.map(([k,l])=>`<button id="t-${k}" data-do="tab" data-id="${k}" ${V.tab===k?'aria-current="page"':''}>${l}</button>`).join('')}</nav></div>
+  ${m.demo?`<div class="box r sp" style="margin-bottom:14px"><span><b>Demo match</b><br><span class="soft">${D.done?'Finished':'Play some balls and watch your points'}</span></span><button class="hot" data-do="${D.done?'redemo':'sim'}">${D.done?'Restart':sim?'Pause':'Play live'}</button></div>`:''}${log.length?`<div class="balls" style="margin-bottom:14px" aria-label="Recent balls, newest first">${log.map(b=>`<i class="${b.c}">${esc(b.t)}</i>`).join('')}</div>`:''}${late?'<p class="box err" style="margin-bottom:14px">This team reached the host after picks closed, so it does not count.</p>':''}${tab(m,D,T,z,L)}</div></div>`;
+}
+function tab(m,D,T,z,L){
+  if(V.tab==='team')return`<div class="g">${mineBar(m,T,L)}${z?'':`<div class="box g"><h2>${L?'You have no team here':'Build your team'}</h2><p>${L?'You can still follow the ranks and scores.':'11 players, 100 credits, up to 7 from one side.'}</p></div>`}${L?'':`<button class="go" data-do="${z?'editteam':'newteam'}" data-id="${z?.e.id||''}">${z?'Edit team':'Pick my team'}</button>`}${!L&&z&&m.host?'<button data-do="newteam">Add another team on this phone</button>':''}</div>`;
+  if(V.tab==='table')return T.length?`<ul class="li">${T.map(q=>`<li><button class="it ${q.me?'mine':''}" data-do="entry" data-id="${esc(q.e.id)}"><span class="num rk">${L?q.k:'–'}</span><span class="fx"><b>${esc(q.e.n)}</b><span class="soft">${!L?'Team is in':q.e.c?`C ${esc(pl(m,q.e.c)?.n)}, VC ${esc(pl(m,q.e.v)?.n)}`:''}</span></span><span>${L?N(`${m.id}-tb-${q.e.id}`,q.t):''}</span></button></li>`).join('')}</ul>`:'<p class="box">No teams yet. Invite friends to get started.</p>';
+  if(V.tab==='players')return`<ul class="li">${[...m.p].sort((a,b)=>D.V[b.id]-D.V[a.id]||b.cr-a.cr).map(p=>{const s=D.P[p.id],by=T.filter(q=>q.e.x.includes(p.id)).length;return`<li><button class="it" data-do="player" data-id="${p.id}">${shirt(p.t,ini(p.n))}<span class="fx"><b>${esc(p.n)}${z?.e.x.includes(p.id)?' <span class="tag">Yours</span>':''}</b><span class="soft">${[s.r||s.f?`${s.r} run${s.r===1?'':'s'}`:'',s.w?`${s.w} wicket${s.w===1?'':'s'}`:'',L&&T.length?`Picked by ${Math.round(by/T.length*100)}%`:R1[p.r]].filter(Boolean).join(', ')}</span></span><span>${N(`${m.id}-p-${p.id}`,D.V[p.id])}</span></button></li>`}).join('')}</ul>`;
+  return scorer(m,D);
+}
+const mineBar=(m,T,L)=>{const a=T.filter(q=>q.me);return a.length>1?`<label for="mine">Show team<select id="mine">${a.map(q=>`<option value="${esc(q.e.id)}" ${q.e.id===V.eid?'selected':''}>${esc(q.e.n)}</option>`).join('')}</select></label>`:''};
+function scorer(m,D){
+  const g=D.g,undo=`<button data-do="undo" ${m.ev.length?'':'disabled'}>Undo last</button>`,fin=D.done?'':'<button data-do="finish">Finish match</button>',foot=`<div class="r">${undo}${fin}</div><p class="soft">Already scoring on CricHeroes? Open Players and tap a name to type in their totals instead.</p>`;
+  if(D.done)return`<div class="g"><div class="box"><h2>Match finished</h2><p>${esc(result(m,D))}</p></div>${foot}</div>`;
+  if(!g||D.over&&D.I.length<2)return`<div class="g"><div class="box g"><h2>${g?'Innings over':'Who bats first?'}</h2>${g?`<button class="go" data-do="inn" data-id="${1-g.t}">Start ${esc(team(m,1-g.t))} batting</button>`:`<p>Starting closes picks for everyone.</p><div class="r">${[0,1].map(t=>`<button class="fx go" data-do="inn" data-id="${t}">${esc(team(m,t))}</button>`).join('')}</div>`}</div>${g||m.ev.length?'':`<button data-do="lock">${m.lock?'Open picks again':'Close picks now'}</button>`}${foot}</div>`;
+  const opt=(k,l,a)=>`<label for="${k}">${l}<select id="${k}" data-set="${k}"><option value="">Choose</option>${a.map(p=>`<option value="${p.id}" ${g[k]===p.id?'selected':''}>${esc(p.n)}${k==='bw'?'':` (${D.P[p.id].r})`}</option>`).join('')}</select></label>`,bat=m.p.filter(p=>p.t===g.t&&!D.P[p.id].o),ok=g.st&&g.ns&&g.bw?'':'disabled';
+  return`<div class="g"><div class="box g"><div class="r" style="align-items:end"><div class="fx">${opt('st','On strike',bat.filter(p=>p.id!==g.ns))}</div><div class="fx">${opt('ns','Other end',bat.filter(p=>p.id!==g.st))}</div></div>${opt('bw','Bowler',m.p.filter(p=>p.t!==g.t&&p.id!==g.last))}${ok?'<p class="soft">Choose both batters and the bowler to score the next ball.</p>':'<button class="txt" data-do="swap">Swap strike</button>'}</div><div class="pad">${[0,1,2,3,4,6].map(r=>`<button class="${r===4?'four':r===6?'six':''}" data-do="ball" data-id="${r}" ${ok}>${r}</button>`).join('')}${[['wd','Wide'],['nb','No ball'],['by','Bye']].map(([k,l])=>`<button class="s" data-do="extra" data-id="${k}" ${ok}>${l}</button>`).join('')}<button class="hot s" style="grid-column:1/-1" data-do="wicket" ${ok}>Wicket</button></div>${foot}</div>`;
+}
+function render(){
+  const f=document.activeElement?.id,m=cur();if(!m&&['match','build'].includes(V.view))V.view='home';
+  app.innerHTML=V.view==='new'?newView():V.view==='build'?build(m):V.view==='match'?match(m):home();animate();
+  if(f&&$(f)&&app.contains($(f)))$(f).focus({preventScroll:true});
+}
+const soft=()=>{if(!app.contains(document.activeElement)||!/INPUT|SELECT/.test(document.activeElement.tagName))render()};
+const change=()=>{save();soft()},put=(m,e)=>{m.ev.push(e);const t=say(m);if(t)toast(t);save();push(m);render()};
+function stopSim(){clearInterval(sim);sim=0}
+const invite=m=>`${location.origin==='null'?'':location.origin}${location.pathname}#m-${m.id}-${m.key}`;
+function joinLink(t){const q=/m-([0-9a-f]{16})-([0-9a-f]{32})/.exec(t);if(!q)return false;if(!S.ms.some(m=>m.id===q[1]))S.ms.unshift(cleanMatch({id:q[1],key:q[2],wait:1,on:1}));save();go({view:'match',id:q[1],tab:'team',eid:''});connect();return true}
+function startBuild(e){B=e?{...e,x:[...e.x],step:1}:{id:hex(8),n:'',x:[],c:'',v:'',step:1};go({view:'build',role:'WK'})}
+
+// ---------- actions ----------
+const act={
+  back(){if(V.view==='build'&&B.step===2){B.step=1;return render()}if(V.view==='build')return go({view:'match'});go({view:'home',id:''})},
+  close(){dlg.close()},
+  open(id){go({view:'match',id,tab:'team',eid:''})},
+  tab(id){V.tab=id;render()},role(id){V.role=id;render()},
+  del(id){const m=S.ms.find(m=>m.id===id);sheet('Delete this match?',`<p>${esc(m.a)} v ${esc(m.b)} will be removed from this phone${m.host&&m.on?', and friends will stop getting updates':''}. This cannot be undone.</p><button class="hot" data-do="delyes" data-id="${id}">Delete match</button>`)},
+  delyes(id){const m=S.ms.find(m=>m.id===id);if(m.on&&m.host){send(base(m)+'/s','');m.e.forEach(e=>send(`${base(m)}/e/${e.id}`,''))}clients.forEach(c=>c.unsubscribe(base(m)+(m.host?'/e/+':'/s')));S.ms=S.ms.filter(x=>x!==m);dlg.close();save();render()},
+  new(){F??={a:'',b:'',d:'',ov:20,s:[0,1].map(()=>TEMPLATE.map(r=>({n:'',r,cr:9})))};go({view:'new'})},
+  more(t){F.s[t].push({n:'',r:'BAT',cr:9});render()},
+  create(){
+    const sq=F.s.map(l=>l.filter(p=>str(p.n))),all=sq.flat(),cheap=all.map(p=>+p.cr).sort((a,b)=>a-b).slice(0,11).reduce((a,b)=>a+b,0),dup=sq.map(l=>l.find((p,i)=>l.findIndex(q=>str(q.n).toLowerCase()===str(p.n).toLowerCase())!==i)).find(Boolean);
+    const e=!str(F.a)||!str(F.b)?'Enter both team names.':sq.some(l=>l.length<11)?`Each side needs 11 players. You have ${sq[0].length} and ${sq[1].length}.`:dup?`${dup.n} is listed twice in one team.`:ROLES.some(r=>!all.some(p=>p.r===r))?'You need at least one player in every role.':cheap>CREDITS?'These credits are too high to fit 11 players into 100.':'';
+    if(e){$('nerr').textContent=e;$('nerr').scrollIntoView({block:'center'});return}
+    const m=cleanMatch({id:hex(8),a:F.a,b:F.b,d:F.d,ov:F.ov,host:1,p:sq.flatMap((l,t)=>l.map((p,i)=>({id:'ab'[t]+i,n:p.n,t,r:p.r,cr:p.cr})))});
+    if(!lucky(m).length){$('nerr').textContent='No legal team fits 100 credits. Lower some credits.';return}
+    S.ms.unshift(m);F=null;save();go({view:'match',id:m.id,tab:'team',eid:''});toast('Match created')},
+  join(){sheet('Join a match','<label for="jl">Paste the invite link<input id="jl" autocomplete="off"></label><p class="err" id="jerr" role="alert"></p><button class="go" data-do="dojoin">Join</button>');$('jl').focus()},
+  dojoin(){const t=$('jl').value;if(/m-[0-9a-f]{16}-[0-9a-f]{32}/.test(t)){dlg.close();joinLink(t)}else $('jerr').textContent='That is not a full invite link. Copy it again.'},
+  invite(){const m=cur();m.on=true;save();connect();sheet('Invite friends',`<p>Anyone with this link can join, pick a team and follow the points live.</p><label for="il">Invite link<input id="il" readonly value="${esc(invite(m))}"></label><button class="go" data-do="copy">Copy link</button><p class="soft">Keep the app open on your phone while you score. Updates go through free public relays and are encrypted, so only people with the link can read them.</p>`)},
+  async copy(){const i=$('il');try{await navigator.clipboard.writeText(i.value);dlg.close();toast('Link copied')}catch{i.focus();i.select();toast('Press copy on the selected link')}},
+  newteam(){startBuild()},editteam(id){startBuild(cur().my.find(e=>e.id===id))},
+  pick(id){const m=cur(),i=B.x.indexOf(id);if(i>=0){B.x.splice(i,1);if(B.c===id)B.c='';if(B.v===id)B.v=''}else{const w=blocked(m,B.x,pl(m,id));if(w)return toast(w);B.x.push(id)}render()},
+  lucky(){B.x=lucky(cur());B.c=B.v='';render()},
+  preview(){sheet('Your team',field(cur(),{id:'draft',x:B.x,c:B.c,v:B.v}))},
+  next(){B.step=2;render();scrollTo(0,0)},
+  cap(id){if(B.v===id)B.v='';B.c=B.c===id?'':id;render()},vc(id){if(B.c===id)B.c='';B.v=B.v===id?'':id;render()},
+  saveteam(){const m=cur();B.n=str(B.n);if(!B.n){toast('Add a team name');return $('who').focus()}if(locked(m))return toast('Picks have closed');
+    const{step,...e}=B;for(const l of m.host?[m.my,m.e]:[m.my]){const i=l.findIndex(x=>x.id===e.id);i<0?l.push({...e}):l[i]={...e}}
+    B=null;save();m.host?push(m):sendMine(m);go({view:'match',tab:'team',eid:e.id});toast('Team saved')},
+  entry(id){const m=cur(),e=entries(m).find(e=>e.id===id);if(!e.x.length||!locked(m)&&!m.my.some(a=>a.id===id))return toast('Teams stay hidden until the first ball');sheet(e.n,`<p class="num" style="font-size:34px">${total(derive(m),e)} points</p>`+field(m,e,derive(m)).replaceAll('data-n=','data-q="1" data-n='))},
+  player(id){const m=cur(),p=pl(m,id),D=derive(m),s=D.P[id],a=parts(s);if(V.view==='build')return;
+    sheet(p.n,`<p class="soft">${R1[p.r]}, ${esc(team(m,p.t))}, ${p.cr} credits</p><p class="num" style="font-size:44px;line-height:1">${D.V[id]} points</p><div>${a.map(([l,v])=>`<div class="r sp" style="padding-block:6px"><span>${l}</span><b>${v>0?'+':''}${v}</b></div>`).join('')||'<p>No points yet.</p>'}</div>${m.host?`<form id="sf" data-id="${id}" class="g box"><h3>Type in totals</h3><div class="kp" style="align-items:end">${STAT.map(([k,l])=>`<label for="s-${k}">${l}<input id="s-${k}" name="${k}" type="number" inputmode="numeric" min="0" max="999" value="${s[k]}"></label>`).join('')}</div><label for="s-o" class="r"><input id="s-o" name="o" type="checkbox" style="width:24px;margin:0" ${s.o?'checked':''}>Out</label><p class="err" role="alert"></p><button class="go">Save totals</button></form>`:''}`)},
+  lock(){const m=cur();m.lock=!m.lock;save();push(m);render()},
+  inn(t){put(cur(),{k:'in',t:+t})},ball(r){put(cur(),{k:'b',r:+r})},swap(){put(cur(),{k:'sw'})},
+  extra(x){sheet({wd:'Wide: extra runs taken?',nb:'No ball: runs off the bat?',by:'Bye or leg bye: how many?'}[x],`<div class="pad">${(x==='by'?[1,2,3,4]:x==='nb'?[0,1,2,3,4,6]:[0,1,2,3,4]).map(r=>`<button data-do="xrun" data-id="${x}-${r}">${r}</button>`).join('')}</div>`)},
+  xrun(v){const[x,r]=v.split('-');dlg.close();put(cur(),{k:'b',x,r:+r})},
+  wicket(){const m=cur(),g=derive(m).g;sheet('Wicket',`<form id="wf" class="g"><label for="wh">How out<select id="wh" name="h">${Object.entries(HOW).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label><label for="wf2" id="wfl" hidden>Fielder<select id="wf2" name="f"><option value="">Not sure</option>${m.p.filter(p=>p.t!==g.t).map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select></label><div id="wro" class="r" hidden><label class="fx" for="wo">Who is out<select id="wo" name="out"><option value="${g.st}">${esc(pl(m,g.st).n)}</option><option value="${g.ns}">${esc(pl(m,g.ns).n)}</option></select></label><label class="fx" for="wr">Runs completed<select id="wr" name="r"><option>0</option><option>1</option><option>2</option><option>3</option></select></label></div><button class="hot">Save wicket</button></form>`)},
+  undo(){const m=cur();while(m.ev.at(-1)?.k==='set')m.ev.pop();m.ev.pop();save();push(m);render()},
+  finish(){sheet('Finish the match?','<p>This fixes the final ranks. You can still undo it.</p><button class="go" data-do="finyes">Finish match</button>')},finyes(){dlg.close();put(cur(),{k:'end'})},
+  sim(){if(sim){stopSim();return render()}const m=cur(),tick=()=>{if(!simBall(m))stopSim();const t=say(m);if(t)toast(t);save();soft()};sim=setInterval(tick,1500);tick()},
+  redemo(){const i=S.ms.findIndex(m=>m.demo);S.ms[i]=demo();save();render()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled)act[b.dataset.do](b.dataset.id)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f)F[t.dataset.f]=t.value;else if(t.dataset.r){const[a,i,k]=t.dataset.r.split('-');F.s[a][i][k]=t.value}else if(t.id==='who')B.n=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.set){const m=cur();m.ev.push({k:'set',[t.dataset.set]:t.value});save();push(m);render()}else if(t.id==='mine'){V.eid=t.value;render()}else if(t.id==='wh'){$('wfl').hidden=!['caught','stumped','runout'].includes(t.value);$('wro').hidden=t.value!=='runout'}});
+document.addEventListener('paste',e=>{const t=e.target,v=e.clipboardData?.getData('text')||'';if(!t.dataset?.r||!/\n/.test(v.trim()))return;e.preventDefault();const[a,i]=t.dataset.r.split('-').map(Number);v.split(/\n/).map(s=>str(s.replace(/^\s*\d+[.)\-]?\s*/,''))).filter(Boolean).forEach((n,j)=>{if(i+j<15){F.s[a][i+j]??={n:'',r:'BAT',cr:9};F.s[a][i+j].n=n}});render()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=n=>f.elements[n].value,m=cur();
+  if(f.id==='nf')act.create();
+  if(f.id==='wf'){const h=v('h');dlg.close();put(m,{k:'w',h,out:h==='runout'?v('out'):'',f:['caught','stumped','runout'].includes(h)?v('f'):'',r:h==='runout'?+v('r'):0})}
+  if(f.id==='sf'){const s=derive(m).P[f.dataset.id],d={},n={};for(const[k]of STAT){n[k]=int(v(k),0,999);if(n[k]!==s[k])d[k]=n[k]-s[k]}const o=f.elements.o.checked?1:0;if(o!==s.o)d.o=o;
+    if(n.f*4+n.x*6>n.r||n.l>n.w){f.querySelector('.err').textContent=n.l>n.w?'Bowled and lbw wickets cannot be more than total wickets.':'Fours and sixes add up to more than the runs.';return}
+    dlg.close();if(Object.keys(d).length)put(m,{k:'a',p:f.dataset.id,d})}});
+const fromHash=()=>{const h=location.hash;if(h.startsWith('#m-')){history.replaceState(V,'',location.pathname+location.search);joinLink(h)}};
+addEventListener('hashchange',fromHash);history.replaceState(V,'');render();fromHash();connect();
+}
+</script></body></html>
